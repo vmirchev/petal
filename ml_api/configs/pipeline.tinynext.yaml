@@ -1,0 +1,16 @@
+model:
+  architecture: tinynext
+  pretrained_id: timm/tinynext_m.in1k
+  revision: null
+  freeze_backbone: true
+
+backends:
+  vastai:
+    gpu_name: RTX_3060
+    min_vram_gb: 12
+    max_hourly_price_usd: 0.4
+    min_reliability: 0.96
+
+energy:
+  ood_repository: vmmirchev/ornamental-plants-ood
+  ood_revision: null

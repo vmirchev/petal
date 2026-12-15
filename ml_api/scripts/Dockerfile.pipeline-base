@@ -1,0 +1,39 @@
+# syntax=docker/dockerfile:1
+FROM python:3.13-slim
+
+RUN apt-get update -qq \
+    && apt-get install -y --no-install-recommends git openssh-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# The CLI and the pipeline require different Pillow versions.
+RUN python -m venv /opt/vast-cli \
+    && /opt/vast-cli/bin/python -m pip install --no-cache-dir vastai==1.14.0 \
+    && ln -s /opt/vast-cli/bin/vastai /usr/local/bin/vastai
+
+COPY pyproject.toml /opt/petal/pyproject.toml
+
+# The launcher mounts the source at runtime. Only dependencies go in the image.
+RUN --mount=type=cache,target=/root/.cache/pip python - <<'PY'
+import subprocess
+import sys
+import tomllib
+
+with open("/opt/petal/pyproject.toml", "rb") as handle:
+    project = tomllib.load(handle)["project"]
+
+requirements = list(project["dependencies"])
+for extra in ("ml", "tracking", "storage"):
+    requirements.extend(project["optional-dependencies"][extra])
+
+torch_packages = {"torch", "torchvision"}
+torch_requirements = [requirement for requirement in requirements if requirement.partition("==")[0] in torch_packages]
+other_requirements = [requirement for requirement in requirements if requirement not in torch_requirements]
+install = [sys.executable, "-m", "pip", "install"]
+
+subprocess.run([*install, "--index-url", "https://download.pytorch.org/whl/cpu", *torch_requirements], check=True)
+# ONNX Script 0.5.4 predates the inliner changes introduced in ONNX IR 0.1.16.
+subprocess.run([*install, "onnx-ir==0.1.15", *other_requirements], check=True)
+PY
+
+RUN python -m pip check \
+    && python -c "import torch, torchvision, onnx, onnxruntime, mlflow, boto3; assert torch.version.cuda is None"

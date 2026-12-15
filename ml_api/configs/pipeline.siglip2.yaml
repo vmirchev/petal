@@ -1,0 +1,88 @@
+project:
+  name: plant-classifier
+  seed: 42
+dataset:
+  repository: vmmirchev/ornamental-plants-23
+  revision: 19841dc502bfaaf15f0310a96078b467826281a4
+  version: v20261208_132536
+  train_split: train
+  validation_split: val
+  test_split: test
+  expected_counts:
+  - 1168
+  - 146
+  - 147
+model:
+  architecture: siglip2
+  pretrained_id: google/siglip2-base-patch16-224
+  revision: 75de2d55ec2d0b4efc50b3e9ad70dba96a7b2fa2
+  freeze_backbone: true
+  num_classes: 23
+training:
+  epochs: 20
+  batch_size: 32
+  learning_rate: 0.0003
+  weight_decay: 0.0001
+  num_workers: 2
+  mixed_precision: false
+  checkpoint_every_epoch: true
+execution:
+  backend: local
+  timeout_minutes: 120
+  max_retries: 0
+backends:
+  local:
+    device: auto
+  colab:
+    gpu: T4
+    auth: oauth2
+  modal:
+    gpu: L4
+    cpu: 4
+    memory_mb: 8192
+    timeout_seconds: 7200
+    secret_name: null
+    cache_volume: null
+  vastai:
+    gpu_name: RTX_3090
+    gpu_count: 1
+    min_vram_gb: 12
+    max_hourly_price_usd: 0.4
+    disk_gb: 40
+    min_reliability: 0.96
+    image: pytorch/pytorch:2.8.0-cuda12.8-cudnn9-runtime
+    ssh_identity: null
+    ssh_ready_seconds: 600
+    min_cuda_version: "12.8"
+onnx:
+  opset: 18
+  atol: 0.002
+  rtol: 0.001
+  provider: CPUExecutionProvider
+energy:
+  temperature: 1.0
+  threshold_strategy: target_id_tpr
+  target_id_tpr: 0.95
+  ood_repository: vmmirchev/ornamental-plants-ood
+  ood_revision: null
+quality_gates:
+  min_accuracy: null
+  min_macro_f1: null
+  min_ood_auroc: null
+  max_ood_fpr: null
+  require_onnx_parity: true
+  compare_current: false
+storage:
+  artifact_root: artifacts
+  uri: null
+  release_root: models/pipeline
+tracking:
+  enabled: true
+  provider: mlflow
+  experiment_name: plant-fetcher-classifier
+  dagshub_repository: velimir.mirchev/cat-safe-flower-classifier
+  log_artifacts: true
+deployment:
+  enabled: false
+  compose_file: null
+  rollout_timeout_seconds: 180

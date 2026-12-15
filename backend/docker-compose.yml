@@ -1,0 +1,375 @@
+name: web # Preserve existing container and named-volume ownership after the folder rename.
+
+x-api: &api
+  # All web services use one image so the migration code matches the workers.
+  image: ${WEB_IMAGE:-cat-safe-flower-web:local}
+  build:
+    context: .
+  environment:
+    DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://ml_flower:change-me@postgres:5432/ml_flower}
+    SMTP_HOST: ${SMTP_HOST:-mailpit}
+    SMTP_PORT: ${SMTP_PORT:-1025}
+    SMTP_USERNAME: ${SMTP_USERNAME:-}
+    SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+    SMTP_STARTTLS: ${SMTP_STARTTLS:-false}
+    SMTP_SSL: ${SMTP_SSL:-false}
+    SMTP_FROM: ${SMTP_FROM:-no-reply@ml-flower.local}
+    VERIFICATION_CODE_TTL_MINUTES: ${VERIFICATION_CODE_TTL_MINUTES:-10}
+    VERIFICATION_CODE_SECRET: ${VERIFICATION_CODE_SECRET:-development-only-change-this-secret}
+    SESSION_IDLE_DAYS: ${SESSION_IDLE_DAYS:-90}
+    SESSION_MAX_LIFETIME_DAYS: ${SESSION_MAX_LIFETIME_DAYS:-365}
+    LOGIN_CODE_COOLDOWN_SECONDS: ${LOGIN_CODE_COOLDOWN_SECONDS:-60}
+    LOGIN_CODE_REQUESTS_PER_EMAIL_HOUR: ${LOGIN_CODE_REQUESTS_PER_EMAIL_HOUR:-5}
+    LOGIN_CODE_REQUESTS_PER_IP_HOUR: ${LOGIN_CODE_REQUESTS_PER_IP_HOUR:-20}
+    LOGIN_CODE_REQUESTS_PER_DEVICE_HOUR: ${LOGIN_CODE_REQUESTS_PER_DEVICE_HOUR:-10}
+    LOGIN_CODE_VERIFY_ATTEMPTS_PER_CODE: ${LOGIN_CODE_VERIFY_ATTEMPTS_PER_CODE:-5}
+    LOGIN_CODE_VERIFY_FAILURES_PER_HOUR: ${LOGIN_CODE_VERIFY_FAILURES_PER_HOUR:-15}
+    LOGIN_CODE_LOCKOUT_MINUTES: ${LOGIN_CODE_LOCKOUT_MINUTES:-15}
+    EMAIL_WORKER_POLL_SECONDS: ${EMAIL_WORKER_POLL_SECONDS:-1}
+    EMAIL_JOB_LEASE_SECONDS: ${EMAIL_JOB_LEASE_SECONDS:-60}
+    EMAIL_JOB_LEASE_RENEWAL_SECONDS: ${EMAIL_JOB_LEASE_RENEWAL_SECONDS:-15}
+    WORKER_HEALTH_MAX_AGE_SECONDS: ${WORKER_HEALTH_MAX_AGE_SECONDS:-120}
+    EMAIL_DELIVERY_MAX_QUEUE_AGE_SECONDS: ${EMAIL_DELIVERY_MAX_QUEUE_AGE_SECONDS:-300}
+    EMAIL_JOB_MAX_DELIVERY_ROUNDS: ${EMAIL_JOB_MAX_DELIVERY_ROUNDS:-3}
+    EMAIL_JOB_RETRY_BASE_SECONDS: ${EMAIL_JOB_RETRY_BASE_SECONDS:-30}
+    EMAIL_JOB_RETRY_BACKOFF_MULTIPLIER: ${EMAIL_JOB_RETRY_BACKOFF_MULTIPLIER:-2}
+    EMAIL_PROVIDER_RATE_LIMIT_DEFAULT_SECONDS: ${EMAIL_PROVIDER_RATE_LIMIT_DEFAULT_SECONDS:-60}
+    EMAIL_CLEANUP_INTERVAL_SECONDS: ${EMAIL_CLEANUP_INTERVAL_SECONDS:-3600}
+    EMAIL_SUCCEEDED_JOB_RETENTION_DAYS: ${EMAIL_SUCCEEDED_JOB_RETENTION_DAYS:-30}
+    EMAIL_DEAD_JOB_RETENTION_DAYS: ${EMAIL_DEAD_JOB_RETENTION_DAYS:-90}
+    EMAIL_CANCELLED_JOB_RETENTION_DAYS: ${EMAIL_CANCELLED_JOB_RETENTION_DAYS:-7}
+    # Local development only. Production must inject a random key-ring value from a secret manager.
+    EMAIL_PAYLOAD_ENCRYPTION_KEYS: ${EMAIL_PAYLOAD_ENCRYPTION_KEYS:-dev-v1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=}
+    RESEND_API_KEY: ${RESEND_API_KEY:-}
+    RESEND_FROM: ${RESEND_FROM:-}
+    # Local monitoring only; nginx does not expose /metrics.
+    METRICS_TOKEN: ${METRICS_TOKEN:-development-metrics-only}
+    R2_ENDPOINT_URL: ${R2_ENDPOINT_URL:-}
+    R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+    R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+    R2_BUCKET: ${R2_BUCKET:-}
+    IMAGE_CDN_BASE_URL: ${IMAGE_CDN_BASE_URL:-}
+    IMAGE_CDN_SIGNING_KEY: ${IMAGE_CDN_SIGNING_KEY:-}
+    IMAGE_CDN_URL_TTL_SECONDS: ${IMAGE_CDN_URL_TTL_SECONDS:-300}
+    IMAGE_MAX_UPLOAD_BYTES: ${IMAGE_MAX_UPLOAD_BYTES:-10485760}
+    IMAGE_MAX_PIXELS: ${IMAGE_MAX_PIXELS:-20000000}
+    IMAGE_USER_MAX_PHOTO_COUNT: ${IMAGE_USER_MAX_PHOTO_COUNT:-100}
+    IMAGE_USER_MAX_STORAGE_BYTES: ${IMAGE_USER_MAX_STORAGE_BYTES:-524288000}
+    IMAGE_USER_MAX_UPLOADS_PER_DAY: ${IMAGE_USER_MAX_UPLOADS_PER_DAY:-20}
+    IMAGE_USER_MAX_CONCURRENT_WORK: ${IMAGE_USER_MAX_CONCURRENT_WORK:-3}
+    IMAGE_UPLOAD_STALE_AFTER_SECONDS: ${IMAGE_UPLOAD_STALE_AFTER_SECONDS:-900}
+    IMAGE_UPLOAD_RECOVERY_POLL_SECONDS: ${IMAGE_UPLOAD_RECOVERY_POLL_SECONDS:-60}
+    IMAGE_THUMBNAIL_MAX_DIMENSION: ${IMAGE_THUMBNAIL_MAX_DIMENSION:-320}
+    IMAGE_THUMBNAIL_WEBP_QUALITY: ${IMAGE_THUMBNAIL_WEBP_QUALITY:-82}
+    IMAGE_THUMBNAIL_PROCESSING_STALE_AFTER_SECONDS: ${IMAGE_THUMBNAIL_PROCESSING_STALE_AFTER_SECONDS:-900}
+    IMAGE_THUMBNAIL_WORKER_POLL_SECONDS: ${IMAGE_THUMBNAIL_WORKER_POLL_SECONDS:-1}
+    IMAGE_THUMBNAIL_RETRY_BASE_SECONDS: ${IMAGE_THUMBNAIL_RETRY_BASE_SECONDS:-30}
+    IMAGE_THUMBNAIL_RETRY_MAX_SECONDS: ${IMAGE_THUMBNAIL_RETRY_MAX_SECONDS:-3600}
+    IMAGE_THUMBNAIL_MAX_ATTEMPTS: ${IMAGE_THUMBNAIL_MAX_ATTEMPTS:-5}
+    IMAGE_DELETION_PROCESSING_STALE_AFTER_SECONDS: ${IMAGE_DELETION_PROCESSING_STALE_AFTER_SECONDS:-900}
+    IMAGE_DELETION_VERIFICATION_DELAY_SECONDS: ${IMAGE_DELETION_VERIFICATION_DELAY_SECONDS:-60}
+    IMAGE_THUMBNAIL_ATTEMPT_SETTLE_SECONDS: ${IMAGE_THUMBNAIL_ATTEMPT_SETTLE_SECONDS:-3600}
+    IMAGE_DELETION_WORKER_POLL_SECONDS: ${IMAGE_DELETION_WORKER_POLL_SECONDS:-1}
+    IMAGE_DELETION_RETRY_BASE_SECONDS: ${IMAGE_DELETION_RETRY_BASE_SECONDS:-30}
+    IMAGE_DELETION_RETRY_MAX_SECONDS: ${IMAGE_DELETION_RETRY_MAX_SECONDS:-3600}
+    CLASSIFICATION_API_URL: http://ml-api:8000
+    CLASSIFICATION_WORKER_POLL_SECONDS: ${CLASSIFICATION_WORKER_POLL_SECONDS:-1}
+    CLASSIFICATION_LEASE_SECONDS: ${CLASSIFICATION_LEASE_SECONDS:-180}
+    CLASSIFICATION_MAX_ATTEMPTS: ${CLASSIFICATION_MAX_ATTEMPTS:-5}
+    CLASSIFICATION_RETRY_BASE_SECONDS: ${CLASSIFICATION_RETRY_BASE_SECONDS:-30}
+    CLASSIFICATION_RETRY_MAX_SECONDS: ${CLASSIFICATION_RETRY_MAX_SECONDS:-3600}
+    SHADOW_SAMPLE_PERCENT: ${SHADOW_SAMPLE_PERCENT:-0}
+    SHADOW_CHALLENGER_RUN: ${SHADOW_CHALLENGER_RUN:-}
+  depends_on:
+    postgres:
+      condition: service_healthy
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+    interval: 10s
+    timeout: 5s
+    retries: 5
+    start_period: 10s
+
+x-ml-api: &ml-api
+  image: ${ML_API_IMAGE:-cat-safe-flower-ml:local}
+  volumes:
+    - ../ml_api/models:/app/models:ro
+  restart: unless-stopped
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2)"]
+    interval: 10s
+    timeout: 5s
+    retries: 5
+    start_period: 30s
+
+x-shadow-backend-environment: &shadow-backend-environment
+  DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://ml_flower:change-me@postgres:5432/ml_flower}
+  R2_ENDPOINT_URL: ${R2_ENDPOINT_URL:-}
+  R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+  R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+  R2_BUCKET: ${R2_BUCKET:-}
+
+services:
+  ml-api:
+    <<: *ml-api
+    build:
+      context: ../ml_api
+    environment:
+      MODEL_DIR: /app/models/${ML_MODEL_BUNDLE:-siglip2-base-vhf-frozen-head-bs32-s42_20261208-151931}
+
+  ml-api-challenger:
+    <<: *ml-api
+    profiles: [shadow]
+    pull_policy: never
+    environment:
+      MODEL_DIR: /app/models/${SHADOW_CHALLENGER_BUNDLE:-}
+      EXPECTED_MODEL_RUN_NAME: ${SHADOW_CHALLENGER_RUN:-}
+      ORT_INTRA_OP_NUM_THREADS: "1"
+    cpus: ${SHADOW_ML_CPUS:-1.0}
+    mem_limit: ${SHADOW_ML_MEMORY:-2g}
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ml_flower}
+      POSTGRES_USER: ${POSTGRES_USER:-ml_flower}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit:v1.22
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+    restart: unless-stopped
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    environment:
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_DEFAULT_EMAIL:-admin@example.com}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_DEFAULT_PASSWORD:-change-me}
+    ports:
+      - "5050:80"
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  migrate:
+    <<: *api
+    command: alembic upgrade head
+    restart: "no"
+    healthcheck:
+      disable: true
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api1:
+    <<: *api
+    hostname: api1
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  api2:
+    <<: *api
+    hostname: api2
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  email-worker:
+    <<: *api
+    command: python -m app.workers.email_delivery
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.healthcheck", "email-delivery"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+
+  email-cleanup:
+    <<: *api
+    command: python -m app.workers.email_cleanup
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.healthcheck", "email-cleanup"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  photo-upload-recovery:
+    <<: *api
+    command: python -m app.workers.photo_upload_recovery
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.healthcheck", "photo-upload-recovery"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  thumbnail-worker:
+    <<: *api
+    command: python -m app.workers.thumbnail_worker
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.healthcheck", "thumbnail"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  photo-deletion-worker:
+    <<: *api
+    command: python -m app.workers.photo_deletion
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.healthcheck", "photo-deletion"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  classification-worker:
+    <<: *api
+    command: python -m app.workers.classification
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.healthcheck", "classification"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      ml-api:
+        condition: service_healthy
+
+  shadow-worker:
+    <<: *api
+    profiles: [shadow]
+    command: python -m app.workers.shadow_classification
+    environment:
+      <<: *shadow-backend-environment
+      SHADOW_CHALLENGER_RUN: ${SHADOW_CHALLENGER_RUN:-}
+      SHADOW_CLASSIFIER_URL: http://ml-api-challenger:8000
+    cpus: ${SHADOW_WORKER_CPUS:-0.5}
+    mem_limit: ${SHADOW_WORKER_MEMORY:-256m}
+    healthcheck:
+      test: ["CMD", "python", "-m", "app.workers.healthcheck", "shadow-classification"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+      ml-api-challenger:
+        condition: service_healthy
+
+  shadow-review:
+    <<: *api
+    profiles: [shadow]
+    command: uvicorn app.shadow_review:app --host 0.0.0.0 --port 8000 --no-access-log
+    environment:
+      <<: *shadow-backend-environment
+      SHADOW_REVIEW_USERNAME: ${SHADOW_REVIEW_USERNAME:-}
+      SHADOW_REVIEW_PASSWORD: ${SHADOW_REVIEW_PASSWORD:-}
+    ports:
+      - "127.0.0.1:${SHADOW_REVIEW_PORT:-8091}:8000"
+    healthcheck:
+      disable: true
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      api1:
+        condition: service_healthy
+      api2:
+        condition: service_healthy
+    restart: unless-stopped
+
+  prometheus:
+    image: prom/prometheus:v3.16.0
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+    depends_on:
+      - api1
+      - api2
+      - alertmanager
+    restart: unless-stopped
+
+  alertmanager:
+    image: prom/alertmanager:v0.35.1
+    command:
+      - --config.file=/etc/alertmanager/alertmanager.yml
+    ports:
+      - "127.0.0.1:9093:9093"
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - alertmanager_data:/alertmanager
+    depends_on:
+      - mailpit
+    restart: unless-stopped
+
+  grafana:
+    image: grafana/grafana:13.3.0
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-local-demo-only}
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+      - ./monitoring/grafana/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./monitoring/grafana/dashboards:/etc/grafana/provisioning/dashboards:ro
+    depends_on:
+      - prometheus
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  pgadmin_data:
+  prometheus_data:
+  alertmanager_data:
+  grafana_data:

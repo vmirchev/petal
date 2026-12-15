@@ -1,0 +1,10 @@
+apiVersion: 1
+providers:
+  - name: Petal
+    orgId: 1
+    folder: Petal
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 30
+    options:
+      path: /etc/grafana/provisioning/dashboards

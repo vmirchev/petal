@@ -1,0 +1,16 @@
+model:
+  architecture: dinov3
+  pretrained_id: facebook/dinov3-vits16-pretrain-lvd1689m
+  revision: null
+  freeze_backbone: true
+
+backends:
+  vastai:
+    gpu_name: RTX_3090
+    min_vram_gb: 12
+    max_hourly_price_usd: 0.4
+    min_reliability: 0.96
+
+energy:
+  ood_repository: vmmirchev/ornamental-plants-ood
+  ood_revision: null

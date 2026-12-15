@@ -1,0 +1,11 @@
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+SQLAlchemy==2.0.36
+asyncpg==0.30.0
+pydantic-settings==2.7.1
+email-validator==2.2.0
+alembic==1.14.1
+boto3==1.35.91
+Pillow==11.1.0
+python-multipart==0.0.20
+cryptography==44.0.0

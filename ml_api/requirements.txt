@@ -1,0 +1,9 @@
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+# Current ONNX Runtime releases publish macOS wheels for Apple Silicon only.
+# Keep the last compatible Intel-macOS wheel for local development.
+onnxruntime==1.16.3; platform_system == "Darwin" and platform_machine == "x86_64"
+onnxruntime==1.23.2; platform_system != "Darwin" or platform_machine != "x86_64"
+numpy>=1.26,<3.0
+pillow>=10.0,<12.0
+python-multipart>=0.0.9,<1.0

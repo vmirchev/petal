@@ -1,0 +1,81 @@
+groups:
+  - name: petal-services
+    rules:
+      - alert: PetalAPIDown
+        expr: up{job="petal-api"} == 0
+        for: 2m
+        labels: {severity: critical}
+        annotations:
+          summary: "API metrics endpoint unavailable on {{ $labels.instance }}"
+      - alert: PetalDatabaseUnavailable
+        expr: min(ml_flower_database_up{job="petal-api"}) == 0
+        for: 1m
+        labels: {severity: critical}
+        annotations:
+          summary: "The API cannot connect to PostgreSQL"
+      - alert: PetalWorkerStale
+        expr: max by (worker) (ml_flower_worker_heartbeat_age_seconds{job="petal-api"}) > 120 or max by (worker) (ml_flower_worker_heartbeat_age_seconds{job="petal-api"}) < 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Worker {{ $labels.worker }} has no recent heartbeat"
+      - alert: PetalEmailDeadJobs
+        expr: max(ml_flower_email_jobs{job="petal-api",status="dead"}) > 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Email jobs have reached the dead state"
+      - alert: PetalEmailQueueDelayed
+        expr: max(ml_flower_email_due_queue_oldest_age_seconds{job="petal-api"}) > 300
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "A due email job has waited over five minutes"
+      - alert: PetalEmailProviderRateLimits
+        expr: sum(max by (provider) (increase(ml_flower_email_provider_rate_limited_total{job="petal-api"}[10m]))) > 5
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "Email provider rate-limit responses are rising"
+      - alert: PetalStaleUploads
+        expr: max(ml_flower_photo_upload_oldest_age_seconds{job="petal-api"}) > 1200
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "An upload has remained unfinished for over 20 minutes"
+      - alert: PetalThumbnailBacklog
+        expr: max(ml_flower_thumbnail_due_oldest_age_seconds{job="petal-api"}) > 1200
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "A due thumbnail has waited over 20 minutes"
+      - alert: PetalImageFailures
+        expr: max(ml_flower_photos{job="petal-api",status=~"failed|thumbnail_failed"}) > 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "An image upload or thumbnail is in a failed state"
+      - alert: PetalClassificationFailures
+        expr: max(ml_flower_classification_jobs{job="petal-api",status="failed"}) > 0
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "A plant classification reached a terminal failure"
+      - alert: PetalDeletionBacklog
+        expr: max(ml_flower_photo_deletion_oldest_age_seconds{job="petal-api"}) > 1200 or max(ml_flower_photo_deletion_jobs{job="petal-api"}) > 20
+        for: 2m
+        labels: {severity: warning}
+        annotations:
+          summary: "Photo deletion work is accumulating"
+      - alert: PetalR2Failures
+        expr: sum(max by (operation) (increase(ml_flower_operational_failures_total{job="petal-api",area="r2"}[10m]))) > 5
+        for: 1m
+        labels: {severity: warning}
+        annotations:
+          summary: "R2 operations are failing repeatedly"
+      - alert: PetalAPIErrorRate
+        expr: sum(rate(ml_flower_http_requests_total{job="petal-api",status=~"5.."}[5m])) / clamp_min(sum(rate(ml_flower_http_requests_total{job="petal-api"}[5m])), 0.001) > 0.05
+        for: 5m
+        labels: {severity: warning}
+        annotations:
+          summary: "More than 5% of recent API responses are server errors"

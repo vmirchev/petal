@@ -1,0 +1,10 @@
+services:
+  ml-api:
+    build: .
+    ports:
+      - "127.0.0.1:${ML_API_HOST_PORT:-18000}:8000"
+    volumes:
+      # Mount validated model bundles without baking weights into the image.
+      - ./models:/app/models:ro
+    environment:
+      MODEL_DIR: /app/models/${ML_MODEL_BUNDLE:-siglip2-base-vhf-frozen-head-bs32-s42_20261208-151931}

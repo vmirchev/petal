@@ -1,0 +1,28 @@
+{
+  "source_run_name": "v20260925_155046_siglip2_20260925-211602",
+  "dataset_version": "v20260925_155046",
+  "class_order": [
+    "aglaonema",
+    "aloe vera",
+    "chamaedorea elegans",
+    "chlorophytum comosum",
+    "chrysanthemum",
+    "crassula ovata",
+    "cyclamen",
+    "dieffenbachia",
+    "epipremnum aureum",
+    "euphorbia pulcherrima",
+    "hemerocallis",
+    "monstera deliciosa",
+    "narcissus",
+    "nephrolepis exaltata",
+    "phalaenopsis",
+    "philodendron hederaceum",
+    "saintpaulia",
+    "spathiphyllum"
+  ],
+  "score": "logsumexp_logits",
+  "known_acceptance_target": 0.95,
+  "known_validation_count": 147,
+  "threshold": 3.391984993585834
+}

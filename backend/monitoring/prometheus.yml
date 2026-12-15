@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets: ["alertmanager:9093"]
+
+scrape_configs:
+  - job_name: petal-api
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials: development-metrics-only
+    static_configs:
+      - targets: ["api1:8000", "api2:8000"]

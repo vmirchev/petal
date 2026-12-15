@@ -1,0 +1,463 @@
+{
+  "schema_version": 1,
+  "class_mapping_sha256": "20015054cd174d234cdf55f583f7b90069453ec888d37e7e6b8443b9db12f863",
+  "sources": {
+    "fda_lilies": {
+      "url": "https://www.fda.gov/animal-veterinary/animal-health-literacy/lovely-lilies-and-curious-cats-dangerous-combination",
+      "source_date": "2021-09-16",
+      "reuse": "FDA public domain, unless otherwise noted",
+      "reuse_policy_url": "https://www.fda.gov/about-fda/about-website/website-policies"
+    },
+    "frontiers_review": {
+      "url": "https://www.frontiersin.org/journals/veterinary-science/articles/10.3389/fvets.2020.00487/full",
+      "source_date": "2020-08-07",
+      "reuse": "CC BY 4.0; cite Bertero, Fossati and Caloni (2020), DOI 10.3389/fvets.2020.00487",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/"
+    },
+    "aspca_cat_plants": {
+      "url": "https://www.aspca.org/pet-care/animal-poison-control/cats-plant-list",
+      "review_date": "2026-11-27",
+      "note": "ASPCA list is not exhaustive; non-toxic does not mean safe to eat."
+    },
+    "aspca_irritant_houseplants": {
+      "url": "https://www.aspca.org/news/these-houseplants-can-cause-trouble-your-pets",
+      "review_date": "2026-12-15"
+    },
+    "aspca_holiday_plant_review": {
+      "url": "https://www.aspcapro.org/sites/default/files/toxbrief_1202.pdf#page=2",
+      "review_date": "2026-12-15"
+    },
+    "nc_state_zz_plant": {
+      "url": "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/",
+      "review_date": "2026-12-15"
+    }
+  },
+  "plants": [
+    {
+      "class_index": 0,
+      "class_name": "anthurium",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "aspca_irritant_houseplants",
+          "url": "https://www.aspca.org/news/these-houseplants-can-cause-trouble-your-pets",
+          "section": "Insoluble calcium oxalate plants",
+          "finding": "known_risk",
+          "summary": "ASPCA Poison Control identifies Anthurium species as mouth irritants when chewed by pets."
+        }
+      ],
+      "review_date": "2026-12-15",
+      "review_method": "manual_entry",
+      "human_review_date": null
+    },
+    {
+      "class_index": 1,
+      "class_name": "aglaonema",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/chinese-evergreen",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA lists Aglaonema modestum as toxic to cats; the model identifies the genus only."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 2,
+      "class_name": "aloe vera",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/aloe",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA lists Aloe vera as toxic to cats."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 3,
+      "class_name": "chamaedorea elegans",
+      "toxicity_finding": "reported_non_toxic",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/chamaedorea",
+          "section": "Cat toxicity listing",
+          "finding": "reported_non_toxic",
+          "summary": "ASPCA lists Chamaedorea elegans as non-toxic to cats."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 4,
+      "class_name": "chlorophytum comosum",
+      "toxicity_finding": "reported_non_toxic",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/spider-plant",
+          "section": "Cat toxicity listing",
+          "finding": "reported_non_toxic",
+          "summary": "ASPCA lists Chlorophytum comosum as non-toxic to cats."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 5,
+      "class_name": "chrysanthemum",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/chrysanthemum",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA lists Chrysanthemum species as toxic to cats."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 6,
+      "class_name": "crassula ovata",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/news/are-succulents-safe-have-around-pets",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA identifies Crassula ovata (jade plant) as toxic to pets."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 7,
+      "class_name": "cyclamen",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "frontiers_review",
+          "url": "https://www.frontiersin.org/journals/veterinary-science/articles/10.3389/fvets.2020.00487/full#s5",
+          "section": "Cyclamen Spp.",
+          "finding": "known_toxicity_risk",
+          "summary": "The review reports toxic saponins and illness after ingestion."
+        },
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/cyclamen",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA lists Cyclamen species as toxic to cats."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 8,
+      "class_name": "dieffenbachia",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "frontiers_review",
+          "url": "https://www.frontiersin.org/journals/veterinary-science/articles/10.3389/fvets.2020.00487/full#s6",
+          "section": "Dieffenbachia Spp.",
+          "finding": "known_toxicity_risk",
+          "summary": "The review reports oral inflammation after ingestion and notes cat sensitivity."
+        },
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/dieffenbachia",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA lists Dieffenbachia as toxic to cats."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 9,
+      "class_name": "dracaena trifasciata",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/snake-plant",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA lists snake plant as toxic to cats under its synonym Sansevieria trifasciata."
+        }
+      ],
+      "review_date": "2026-12-15",
+      "review_method": "manual_entry",
+      "human_review_date": null
+    },
+    {
+      "class_index": 10,
+      "class_name": "epipremnum aureum",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/devils-ivy",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA lists Epipremnum aureum as toxic to cats."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 11,
+      "class_name": "euphorbia pulcherrima",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "frontiers_review",
+          "url": "https://www.frontiersin.org/journals/veterinary-science/articles/10.3389/fvets.2020.00487/full#s8",
+          "section": "Euphorbia Pulcherrima",
+          "finding": "irritant_risk",
+          "summary": "The review identifies poinsettia latex as an irritant."
+        },
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/poinsettia",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA lists poinsettia as an irritant to cats and says its toxicity is generally overrated."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 12,
+      "class_name": "hemerocallis",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "fda_lilies",
+          "url": "https://www.fda.gov/animal-veterinary/animal-health-literacy/lovely-lilies-and-curious-cats-dangerous-combination",
+          "section": "Highly Toxic Lilies for Cats",
+          "finding": "high_toxicity_risk",
+          "summary": "Daylilies are listed among lilies highly toxic to cats, with a risk of kidney failure."
+        },
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/day-lilies-many-varieties",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA lists Hemerocallis species as toxic to cats; see the FDA source for the kidney risk."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 13,
+      "class_name": "monstera deliciosa",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/ceriman",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA lists Monstera deliciosa as toxic to cats."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 14,
+      "class_name": "narcissus",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/narcissus",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA lists Narcissus species as toxic to cats."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 15,
+      "class_name": "nephrolepis exaltata",
+      "toxicity_finding": "reported_non_toxic",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/feather-palm",
+          "section": "Cat toxicity listing",
+          "finding": "reported_non_toxic",
+          "summary": "ASPCA lists Nephrolepis exaltata as non-toxic to cats."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 16,
+      "class_name": "phalaenopsis",
+      "toxicity_finding": "reported_non_toxic",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/phalaenopsis-orchid",
+          "section": "Cat toxicity listing",
+          "finding": "reported_non_toxic",
+          "summary": "ASPCA lists Phalaenopsis species as non-toxic to cats."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 17,
+      "class_name": "philodendron hederaceum",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/heartleaf-philodendron",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA lists Philodendron hederaceum as toxic to cats."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 18,
+      "class_name": "saintpaulia",
+      "toxicity_finding": "reported_non_toxic",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/african-violet",
+          "section": "Cat toxicity listing",
+          "finding": "reported_non_toxic",
+          "summary": "ASPCA lists Saintpaulia species as non-toxic to cats."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 19,
+      "class_name": "spathiphyllum",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "frontiers_review",
+          "url": "https://www.frontiersin.org/journals/veterinary-science/articles/10.3389/fvets.2020.00487/full#s13",
+          "section": "Spathiphyllum Spp.",
+          "finding": "oral_irritant_risk",
+          "summary": "The review reports oral irritation and vomiting after ingestion."
+        },
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/peace-lily",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA lists Spathiphyllum as toxic to cats; this is an oral irritant, not a true lily kidney toxin."
+        }
+      ],
+      "review_date": "2026-11-27",
+      "review_method": "manual_entry",
+      "human_review_date": "2026-11-27"
+    },
+    {
+      "class_index": 20,
+      "class_name": "schlumbergera",
+      "toxicity_finding": "reported_non_toxic",
+      "evidence": [
+        {
+          "source": "aspca_holiday_plant_review",
+          "url": "https://www.aspcapro.org/sites/default/files/toxbrief_1202.pdf#page=2",
+          "section": "Christmas cactus",
+          "finding": "reported_non_toxic",
+          "summary": "An ASPCA Poison Control review describes Schlumbergera species as non-toxic and notes that ingestion can cause mild stomach upset."
+        }
+      ],
+      "review_date": "2026-12-15",
+      "review_method": "manual_entry",
+      "human_review_date": null
+    },
+    {
+      "class_index": 21,
+      "class_name": "tulipa",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "aspca_cat_plants",
+          "url": "https://www.aspca.org/pet-care/aspca-poison-control/toxic-and-non-toxic-plants/tulip",
+          "section": "Cat toxicity listing",
+          "finding": "known_risk",
+          "summary": "ASPCA lists Tulipa species as toxic to cats and identifies the bulb as the part with the highest toxin concentration."
+        }
+      ],
+      "review_date": "2026-12-15",
+      "review_method": "manual_entry",
+      "human_review_date": null
+    },
+    {
+      "class_index": 22,
+      "class_name": "zamioculcas zamiifolia",
+      "toxicity_finding": "known_risk",
+      "evidence": [
+        {
+          "source": "nc_state_zz_plant",
+          "url": "https://plants.ces.ncsu.edu/plants/zamioculcas-zamiifolia/",
+          "section": "ZZ plant description",
+          "finding": "known_risk",
+          "summary": "NC State Extension identifies Zamioculcas zamiifolia as toxic to cats and dogs."
+        }
+      ],
+      "review_date": "2026-12-15",
+      "review_method": "manual_entry",
+      "human_review_date": null
+    }
+  ]
+}

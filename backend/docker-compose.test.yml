@@ -1,0 +1,31 @@
+name: flower-backend-tests
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: flower_test
+      POSTGRES_USER: flower_test
+      POSTGRES_PASSWORD: local-test-only
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U flower_test -d flower_test"]
+      interval: 2s
+      timeout: 2s
+      retries: 20
+
+  tests:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+asyncpg://flower_test:local-test-only@postgres:5432/flower_test
+      RUN_DB_INTEGRATION_TESTS: "1"
+      VERIFICATION_CODE_SECRET: local-test-code-secret
+      EMAIL_PAYLOAD_ENCRYPTION_KEYS: dev-v1:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=
+      IMAGE_CDN_BASE_URL: https://test.invalid/images
+      IMAGE_CDN_SIGNING_KEY: local-test-cdn-secret
+    volumes:
+      - ./tests:/app/tests:ro
+      - ../toxicity:/toxicity:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["sh", "-c", "alembic upgrade head && python -m unittest discover -s /app/tests -p 'test_*.py' -v"]

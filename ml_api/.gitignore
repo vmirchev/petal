@@ -1,0 +1,32 @@
+# Local environment files and credential backups
+.env
+.env.*
+!/.env.pipeline.example
+
+# Downloaded datasets, model bundles, and run state
+/artifacts/
+/models/
+/ood/
+/runs/
+/mlruns/
+/db_store/
+
+# Virtual environments, Python caches, and build outputs
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.coverage
+.coverage.*
+htmlcov/
+/build/
+/dist/
+*.egg-info/
+
+# macOS metadata
+.DS_Store

@@ -1,0 +1,47 @@
+# Local configuration and credentials
+**/.env
+**/.env.*
+!**/.env.example
+.env~
+.envrc
+**/local.properties
+/android/**/keystore.properties
+.aws/
+.codex/
+.agents/
+*.pem
+*.key
+*.p12
+*.keystore
+*.jks
+
+# Private local exports, database dumps, logs, and test uploads
+/.local/
+
+# Generated builds, caches, and local tooling
+.DS_Store
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/.venv/
+**/.gradle/
+**/.idea/
+**/.kotlin/
+**/build/
+**/dist/
+**/node_modules/
+test_skills/
+# Local-only dashboard traffic generator (creates disposable test activity)
+backend/local_dashboard_activity.py
+# Private project notes
+/backend/notes/
+/notes/
+
+# Model checkpoints and training output are distributed separately
+ml_api/models/siglip2/
+ml_api/models/siglip2-*/
+ml_api/models/champion/*
+!ml_api/models/champion/.gitkeep
+ml_api/models/_champion_dino/
+ml_api/runs/
+**/.ipynb_checkpoints/

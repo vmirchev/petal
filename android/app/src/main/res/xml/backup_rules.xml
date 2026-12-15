@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<full-backup-content>
+    <!-- Never restore a login or device identity onto another installation. -->
+    <exclude domain="sharedpref" path="ml_flower_session.xml" />
+    <exclude domain="sharedpref" path="ml_flower_secure_session.xml" />
+</full-backup-content>

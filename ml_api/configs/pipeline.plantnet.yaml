@@ -1,0 +1,18 @@
+model:
+  architecture: dinov3
+  pretrained_id: PlantNet/plantnet-300k-v2-vits
+  revision: 18144d8bbed8b37fa3f1c264845d6ce774d8b13b
+  freeze_backbone: true
+
+backends:
+  modal:
+    secret_name: huggingface-secret
+  vastai:
+    gpu_name: RTX_3060
+    min_vram_gb: 12
+    max_hourly_price_usd: 0.4
+    min_reliability: 0.96
+
+energy:
+  ood_repository: vmmirchev/ornamental-plants-ood
+  ood_revision: null

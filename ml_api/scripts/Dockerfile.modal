@@ -1,0 +1,17 @@
+# syntax=docker/dockerfile:1
+FROM petal-pipeline-base:local
+
+COPY pyproject.toml /opt/petal/pyproject.toml
+
+RUN python - <<'PY'
+import subprocess
+import sys
+import tomllib
+
+with open("/opt/petal/pyproject.toml", "rb") as handle:
+    requirements = tomllib.load(handle)["project"]["optional-dependencies"]["modal"]
+
+subprocess.run([sys.executable, "-m", "pip", "install", "--no-cache-dir", *requirements], check=True)
+PY
+
+RUN python -m pip check && python -c "import modal"
