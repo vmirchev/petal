@@ -12,7 +12,7 @@
     </div>
     <form class="upload-form" method="post" enctype="multipart/form-data">
         <input type="hidden" name="action" value="upload_photo">
-        <input type="hidden" name="idempotency_key" value="<?= escapeHtml($photoUploadKey) ?>">
+        <input type="hidden" name="upload_form_key" value="<?= escapeHtml($photoUploadFormKey) ?>">
         <label for="photo-upload">Plant photo</label>
         <input id="photo-upload" type="file" name="photo" accept="image/jpeg,image/png,image/webp" aria-describedby="photo-help" required>
         <p id="photo-help" class="field-help">JPEG, PNG or WebP. Up to <?= escapeHtml((string) ini_get('upload_max_filesize')) ?>.</p>

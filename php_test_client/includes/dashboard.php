@@ -14,7 +14,7 @@ if (!is_string($token) || $token === '') {
 $message = $_SESSION['profile_notice'] ?? null;
 unset($_SESSION['profile_notice']);
 $error = null;
-$photoUploadKey = $_SESSION['photo_upload_idempotency_key'] ??= bin2hex(random_bytes(32));
+$photoUploadFormKey = $_SESSION['photo_upload_idempotency_key'] ??= bin2hex(random_bytes(32));
 $action = $_SERVER['REQUEST_METHOD'] === 'POST' ? ($_POST['action'] ?? '') : '';
 $allowedActions = match ($page) {
     'photos' => ['upload_photo', 'delete_photo', 'retry_classification'],
@@ -107,9 +107,16 @@ if ($action === 'upload_photo') {
         $error = 'The PHP server did not provide a temporary upload file. Please try again.';
     } elseif (!is_uploaded_file($upload['tmp_name'])) {
         $error = 'The image upload could not be verified.';
+    } elseif (($imageHash = hash_file('sha256', $upload['tmp_name'])) === false) {
+        $error = 'The uploaded image could not be read. Please try again.';
     } else {
+        $formKey = $_POST['upload_form_key'] ?? null;
+        // Forms opened before this update can still retry with their original key.
+        $idempotencyKey = is_string($formKey)
+            ? hash_hmac('sha256', $imageHash, $formKey)
+            : (string) ($_POST['idempotency_key'] ?? '');
         [$statusCode, $body, $requestError, $headers] = apiMultipartRequest(
-            $apiUrl, '/photos', $token, $upload['tmp_name'], (string) ($upload['name'] ?? 'image'), (string) ($_POST['idempotency_key'] ?? '')
+            $apiUrl, '/photos', $token, $upload['tmp_name'], (string) ($upload['name'] ?? 'image'), $idempotencyKey
         );
         if ($requestError !== null) {
             $error = $requestError;
