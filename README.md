@@ -43,6 +43,11 @@ Mailpit for local sign-in. To try photo uploads, previews, and classification,
 you also need a private R2 test bucket and a CDN or edge worker that validates
 signed image URLs.
 
+After configuring `backend/.env` as described in step 2, you can download the
+bundle and start Compose in one command with `bash run-local.sh` from the
+repository root. The script uses `uvx` from [uv](https://docs.astral.sh/uv/getting-started/installation/)
+and starts the `petal-portfolio` Compose project.
+
 1. Follow the [Hugging Face download instructions](ml_api/README.md#download-the-demo-bundle)
    to put the bundle in `ml_api/models/pipeline/releases/20261215T115750Z-df59b9cb/`.
    The backend stack in step 3 starts the ML service.
