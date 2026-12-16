@@ -5,11 +5,8 @@ import base64
 import binascii
 from datetime import datetime
 import hashlib
-import hmac
 import json
 import logging
-from time import time
-from urllib.parse import quote
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, UploadFile, status
@@ -21,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.auth import authenticated_user, bearer_token
 from app.core.config import settings
 from app.infrastructure.database import get_db
+from app.services.image_urls import private_cdn_url
 from app.services.object_storage import ObjectStorageConfigurationError, upload_image
 from app.services.toxicity import toxicity_for_result
 
@@ -79,24 +77,6 @@ class ClassificationResponse(BaseModel):
     energy_threshold: float | None = None
     predictions: list[dict] | None = None
     cat_toxicity: dict | None = None
-
-
-def private_cdn_url(object_key: str) -> str:
-    """Create the URL contract enforced by the private CDN/edge worker.
-
-    The CDN receives a percent-encoded object key and only serves it when the
-    `expires` and `signature` query parameters validate HMAC-SHA256(key + "\\n" +
-    expires) with IMAGE_CDN_SIGNING_KEY.
-    """
-    if not settings.image_cdn_base_url or not settings.image_cdn_signing_key:
-        raise ObjectStorageConfigurationError("Private image CDN is not configured.")
-    expires = int(time()) + settings.image_cdn_url_ttl_seconds
-    payload = f"{object_key}\n{expires}".encode()
-    signature = base64.urlsafe_b64encode(
-        hmac.new(settings.image_cdn_signing_key.encode(), payload, hashlib.sha256).digest()
-    ).rstrip(b"=").decode()
-    encoded_key = quote(object_key, safe="/")
-    return f"{settings.image_cdn_base_url.rstrip('/')}/{encoded_key}?expires={expires}&signature={signature}"
 
 
 def encode_photo_cursor(created_at: datetime, photo_id: int) -> str:

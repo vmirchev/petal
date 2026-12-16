@@ -13,6 +13,7 @@ import json
 import os
 import time
 from urllib.error import HTTPError
+from urllib.parse import urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 from uuid import uuid4
 
@@ -22,6 +23,7 @@ from sqlalchemy import text
 from app.api.auth import token_hash
 from app.core.config import settings
 from app.infrastructure.database import AsyncSessionLocal, engine
+from app.services.image_urls import image_signature
 from app.services.object_storage import object_exists
 
 
@@ -51,6 +53,20 @@ def sample_image() -> bytes:
     output = io.BytesIO()
     image.save(output, format="JPEG")
     return output.getvalue()
+
+
+def local_preview(url: str) -> tuple[int, str]:
+    # The public demo URL uses the host's loopback address. This test runs
+    # inside an API container, so send the same path and query through nginx.
+    parts = urlsplit(url)
+    target = urlunsplit(("http", "nginx", parts.path, parts.query, ""))
+    try:
+        with urlopen(target, timeout=10) as response:
+            if not response.read():
+                raise AssertionError("Signed image response is empty")
+            return response.status, response.headers.get_content_type()
+    except HTTPError as error:
+        return error.code, error.headers.get_content_type()
 
 
 def upload(token: str) -> tuple[int, dict]:
@@ -203,6 +219,18 @@ async def main() -> None:
         if not listed or not listed["thumbnail_url"] or listed["classification_status"] != "completed":
             raise AssertionError("Completed photo or thumbnail is missing from the list")
 
+        if settings.local_image_delivery:
+            assert local_preview(listed["image_url"]) == (200, "image/jpeg")
+            assert local_preview(listed["thumbnail_url"]) == (200, "image/webp")
+            assert local_preview(listed["thumbnail_url"] + "x")[0] == 403
+            preview = urlsplit(listed["thumbnail_url"])
+            expired = int(time.time()) - 1
+            expired_query = urlencode({
+                "expires": expired,
+                "signature": image_signature(thumbnail_key, expired, settings.image_cdn_signing_key),
+            })
+            assert local_preview(urlunsplit(preview._replace(query=expired_query)))[0] == 403
+
         status, _ = request("DELETE", f"/photos/{photo_id}", token)
         if status != 202:
             raise AssertionError(f"Delete returned HTTP {status}")
@@ -219,6 +247,9 @@ async def main() -> None:
                     and not await object_exists(thumbnail_key))
 
         await wait_for("R2 deletion and tombstone closure", removal_complete)
+        if settings.local_image_delivery:
+            assert local_preview(listed["image_url"])[0] == 404
+            assert local_preview(listed["thumbnail_url"])[0] == 404
     finally:
         try:
             await cleanup(user_id, token)

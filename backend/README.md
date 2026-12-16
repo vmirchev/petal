@@ -17,12 +17,14 @@ FastAPI project scaffold with Postgres and nginx load balancing.
 
 ## Run
 
-For a fresh clone, follow the [project quickstart](../README.md#run-it-locally)
-to download the public SigLIP2 bundle and set `ML_MODEL_BUNDLE` when starting
-Compose. The commands below use the default bundle if it is already installed.
+The [project quickstart](../README.md#run-it-locally) starts the complete browser
+demo with local object storage. For the R2-backed stack, create `.env` from
+`.env.example` if needed and configure R2 and private image delivery in it.
+Follow the [bundle download guide](../ml_api/README.md#download-the-demo-bundle)
+and set `ML_MODEL_BUNDLE` if you want to use the published demo bundle. From
+`backend/`, run:
 
 ```bash
-cp .env.example .env
 docker compose up --build
 ```
 
@@ -34,6 +36,13 @@ Then open:
 - FastAPI docs: `http://localhost:8080/docs`
 - pgAdmin: `http://localhost:5050`
 - Mailpit inbox: `http://localhost:8025`
+
+To stop the local browser demo and retain its data, run from `backend/`:
+
+```bash
+docker compose -p petal-local --env-file .env.local-demo \
+  -f docker-compose.yml -f docker-compose.local.yml down
+```
 
 ## Database migrations
 
@@ -97,6 +106,16 @@ account after cleanup. The default timeout is four minutes; set
 finish, the script prints the test user and photo IDs so the failure can be
 investigated. It does not reset the database or touch existing accounts. The
 live test passed on 2026-11-30.
+
+Run the same check against the local demo from `backend/`:
+
+```bash
+docker exec -i -e RUN_LIVE_R2_LIFECYCLE=1 petal-local-api1-1 \
+  python - < tests/live_r2_lifecycle.py
+```
+
+In the local demo, it also checks signed originals and thumbnails, rejects
+expired and altered signatures, and checks that deleted images stop resolving.
 
 ## Sessions
 

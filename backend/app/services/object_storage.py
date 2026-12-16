@@ -1,6 +1,7 @@
 """Cloudflare R2 access through its S3-compatible API."""
 
 import asyncio
+from contextlib import closing
 from functools import lru_cache
 
 import boto3
@@ -75,11 +76,20 @@ async def object_exists(object_key: str) -> bool:
         raise
 
 
-async def download_object(object_key: str) -> bytes:
+def _read_object(object_key: str) -> tuple[bytes, str | None]:
+    response = r2_client().get_object(Bucket=settings.r2_bucket, Key=object_key)
+    with closing(response["Body"]) as body:
+        return body.read(), response.get("ContentType")
+
+
+async def download_image(object_key: str) -> tuple[bytes, str | None]:
     try:
-        client = r2_client()
-        response = await asyncio.to_thread(client.get_object, Bucket=settings.r2_bucket, Key=object_key)
-        return await asyncio.to_thread(response["Body"].read)
+        return await asyncio.to_thread(_read_object, object_key)
     except Exception:
         await record_operational_failure("r2", "download")
         raise
+
+
+async def download_object(object_key: str) -> bytes:
+    content, _ = await download_image(object_key)
+    return content

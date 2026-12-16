@@ -43,6 +43,7 @@ class Settings(BaseSettings):
     r2_access_key_id: str | None = None
     r2_secret_access_key: str | None = None
     r2_bucket: str | None = None
+    local_image_delivery: bool = False
     # This CDN must validate the HMAC signature before serving an R2 object.
     image_cdn_base_url: str | None = None
     image_cdn_signing_key: str | None = None

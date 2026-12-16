@@ -38,65 +38,37 @@ also available for the [Android app](android/README.md),
 
 ## Run it locally
 
-Install Docker with Compose. The demo uses a public SigLIP2 model bundle and
-Mailpit for local sign-in. To try photo uploads, previews, and classification,
-you also need a private R2 test bucket and a CDN or edge worker that validates
-signed image URLs.
+Install Docker with Compose v2.24.4 or newer, the OpenSSL command-line tool,
+and [uv](https://docs.astral.sh/uv/getting-started/installation/) for the model
+download. From the repository root, run:
 
-After configuring `backend/.env` as described in step 2, you can download the
-bundle and start Compose in one command with `bash run-local.sh` from the
-repository root. The script uses `uvx` from [uv](https://docs.astral.sh/uv/getting-started/installation/)
-and starts the `petal-portfolio` Compose project.
+```bash
+bash run-local.sh
+```
 
-1. Follow the [Hugging Face download instructions](ml_api/README.md#download-the-demo-bundle)
-   to put the bundle in `ml_api/models/pipeline/releases/20261215T115750Z-df59b9cb/`.
-   The backend stack in step 3 starts the ML service.
-2. From the repository root, copy the local backend configuration:
+The script downloads the pinned SigLIP2 model from Hugging Face when needed and
+starts the browser client, Mailpit, the backend, and private local object
+storage. It creates `backend/.env.local-demo` with local credentials. The model
+download is public, and the full local demo needs no Cloudflare credentials.
 
-   ```bash
-   cp backend/.env.example backend/.env
-   ```
+1. Open `http://127.0.0.1:8090/` and request a sign-in code using a test address.
+2. Read the code in Mailpit at `http://127.0.0.1:8025/` and sign in.
+3. Upload a plant photo. Wait for the thumbnail and classification, then try
+   deleting the photo from the collection.
 
-   For the full photo workflow, set the R2 and CDN values in `backend/.env`
-   using the [backend storage guide](backend/README.md#cloudflare-r2-image-uploads).
+The API health check is at `http://127.0.0.1:8080/health`. If a port is already
+in use, set `PETAL_LOCAL_API_PORT`, `PETAL_LOCAL_MAIL_PORT`, or
+`PETAL_LOCAL_BROWSER_PORT` when running the script.
 
-3. From the repository root, start the API, database, workers, Mailpit, and
-   private ML service with the downloaded bundle:
+For the R2-backed setup, use the base Compose file with your bucket and signed
+image endpoint configured. The backend guide also covers the monitoring stack.
+See the [R2 setup](backend/README.md#cloudflare-r2-image-uploads) and
+[monitoring guide](backend/README.md#local-monitoring).
 
-   ```bash
-   cd backend
-   ML_MODEL_BUNDLE=pipeline/releases/20261215T115750Z-df59b9cb docker compose up --build
-   ```
-
-   The API health check is at `http://localhost:8080/health`; development
-   sign-in codes arrive in Mailpit at `http://localhost:8025`. The provisioned
-   monitoring dashboard is at `http://127.0.0.1:3000`; see the
-   [backend monitoring guide](backend/README.md#local-monitoring).
-
-4. In another terminal, start the PHP client from the repository root:
-
-   ```bash
-   php -d upload_max_filesize=10M -d post_max_size=12M -S 127.0.0.1:8090 -t php_test_client
-   ```
-
-   Open `http://127.0.0.1:8090/` and sign in with a code from Mailpit.
-
-5. For Android, set the API address in
-   [`android/app/src/debug/.../ApiConfig.kt`](android/app/src/debug/java/com/petalsafe/app/data/ApiConfig.kt)
-   to your computer's LAN address, then build the debug APK:
-
-   ```bash
-   cd android
-   ./gradlew :app:assembleDebug
-   ```
-
-   Install `android/app/build/outputs/apk/debug/app-debug.apk`. The
-   [Android setup guide](android/README.md) covers a physical phone, emulator,
-   and the local-network prompt.
-
-This HTTP setup is for local development. HTTPS, production secrets, and public
-hosting are future deployment work, not requirements for sharing the code on
-GitHub.
+For Android, see the [Android setup guide](android/README.md). For an emulator
+using this loopback demo, run `adb reverse tcp:8080 tcp:8080` so signed
+preview URLs can reach the same API. A physical phone can use the LAN setup
+described in the Android guide with a LAN-accessible backend.
 
 ## Evidence and checks
 

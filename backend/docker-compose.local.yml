@@ -1,0 +1,109 @@
+x-local-storage: &local-storage
+  R2_ENDPOINT_URL: http://object-store:8333
+  R2_ACCESS_KEY_ID: petal-local
+  R2_SECRET_ACCESS_KEY: ${PETAL_LOCAL_S3_SECRET:?Run bash run-local.sh first}
+  R2_BUCKET: petal-photos
+
+x-storage-dependent: &storage-dependent
+  environment: *local-storage
+  depends_on:
+    storage-ready:
+      condition: service_completed_successfully
+
+x-local-api: &local-api
+  <<: *storage-dependent
+  command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --no-access-log
+  environment:
+    <<: *local-storage
+    LOCAL_IMAGE_DELIVERY: "true"
+    IMAGE_CDN_BASE_URL: http://127.0.0.1:${PETAL_LOCAL_API_PORT:-8080}/media
+    IMAGE_CDN_SIGNING_KEY: ${PETAL_LOCAL_SIGNING_KEY:?Run bash run-local.sh first}
+
+services:
+  object-store:
+    image: chrislusf/seaweedfs:4.58
+    command: ["mini", "-dir=/data"]
+    environment:
+      AWS_ACCESS_KEY_ID: petal-local
+      AWS_SECRET_ACCESS_KEY: ${PETAL_LOCAL_S3_SECRET:?Run bash run-local.sh first}
+      S3_BUCKET: petal-photos
+    volumes:
+      - object_data:/data
+    restart: unless-stopped
+
+  storage-ready:
+    image: ${WEB_IMAGE:-cat-safe-flower-web:local}
+    build:
+      context: .
+    environment: *local-storage
+    depends_on:
+      object-store:
+        condition: service_started
+    command:
+      - python
+      - -c
+      - |
+        from time import sleep
+        from botocore.exceptions import BotoCoreError, ClientError
+        from app.services.object_storage import r2_client, settings
+
+        client = r2_client()
+        for attempt in range(30):
+            try:
+                client.head_bucket(Bucket=settings.r2_bucket)
+                break
+            except (BotoCoreError, ClientError):
+                if attempt == 29:
+                    raise
+                sleep(2)
+
+  api1: *local-api
+  api2: *local-api
+  photo-upload-recovery: *storage-dependent
+  thumbnail-worker: *storage-dependent
+  photo-deletion-worker: *storage-dependent
+  classification-worker: *storage-dependent
+
+  email-worker:
+    environment:
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_USERNAME: ""
+      SMTP_PASSWORD: ""
+      SMTP_STARTTLS: "false"
+      SMTP_SSL: "false"
+      RESEND_API_KEY: ""
+    depends_on:
+      mailpit:
+        condition: service_started
+
+  postgres:
+    ports: !reset []
+
+  mailpit:
+    ports: !override
+      - "127.0.0.1:${PETAL_LOCAL_MAIL_PORT:-8025}:8025"
+
+  nginx:
+    ports: !override
+      - "127.0.0.1:${PETAL_LOCAL_API_PORT:-8080}:80"
+
+  browser:
+    build:
+      context: ../php_test_client
+    environment:
+      API_URL: http://nginx
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--output", "/dev/null", "http://127.0.0.1:8090/request-code.php"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+    ports:
+      - "127.0.0.1:${PETAL_LOCAL_BROWSER_PORT:-8090}:8090"
+    depends_on:
+      nginx:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  object_data:

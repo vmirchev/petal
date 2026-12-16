@@ -9,6 +9,7 @@ from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.auth import router as auth_router
+from app.api.local_media import router as local_media_router
 from app.api.model import router as model_router
 from app.api.photos import router as photos_router
 from app.core.config import settings
@@ -26,6 +27,8 @@ app = FastAPI(title="ML Flower API", lifespan=lifespan)
 app.include_router(auth_router)
 app.include_router(model_router)
 app.include_router(photos_router)
+if settings.local_image_delivery:
+    app.include_router(local_media_router)
 
 
 @app.middleware("http")
