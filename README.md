@@ -74,11 +74,12 @@ described in the Android guide with a LAN-accessible backend.
 
 | Check | Recorded result |
 | --- | --- |
-| Isolated backend unit and PostgreSQL integration tests | 38 passed on 2026-12-01; see [test instructions](backend/README.md#backend-tests). |
+| Isolated backend unit and PostgreSQL integration tests | 44 passed on 2026-12-16. See the [test instructions](backend/README.md#backend-tests). |
+| Fresh-export browser demo | Passed on 2026-12-16. The PHP client signed in through Mailpit, uploaded a photo, displayed the classification and signed thumbnail, and deleted the photo using local SeaweedFS storage. |
+| Local storage lifecycle | Passed on 2026-12-16. Signed originals and thumbnails loaded, expired and altered preview URLs were rejected, and both objects were removed after deletion. See the [lifecycle test](backend/README.md#live-r2-lifecycle-test). |
 | Live R2 lifecycle | Upload through classification, listing, deletion, and object absence passed on 2026-11-30; requires configured external services. |
 | SigLIP2 demo bundle (`20261215T115750Z-df59b9cb`) | 97.28% top-1 accuracy and 97.55% macro F1 on 147 known-class test images from Ornamental Plants 23. See the [OOD benchmark notebook](ml_api/notebooks/04_OOD_Benchmark.ipynb) for the separate unknown-image evaluation workflow. |
 | Android | `:app:assembleDebug --offline` passed on 2026-12-01. A walkthrough of the latest UI on a device is not recorded. |
-| PHP client | PHP lint, JavaScript syntax, and representative template rendering passed on 2026-12-01. A phone/desktop visual walkthrough of the latest styling is not recorded. |
 | Local monitoring | Both API replicas scraped successfully, 13 alert rules loaded, the provisioned 16-panel Grafana dashboard was visible, and a synthetic alert reached local Mailpit on 2026-12-01. |
 
 To reproduce the isolated backend suite:
