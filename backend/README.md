@@ -20,9 +20,9 @@ FastAPI project scaffold with Postgres and nginx load balancing.
 The [project quickstart](../README.md#run-it-locally) starts the complete browser
 demo with local object storage. For the R2-backed stack, create `.env` from
 `.env.example` if needed and configure R2 and private image delivery in it.
-Follow the [bundle download guide](../ml_api/README.md#download-the-demo-bundle)
-and set `ML_MODEL_BUNDLE` if you want to use the published demo bundle. From
-`backend/`, run:
+The example selects the published demo bundle. Follow the [bundle download guide](../ml_api/README.md#download-the-demo-bundle)
+to install it. If you already have a `.env` file, copy the `ML_MODEL_BUNDLE`
+setting from `.env.example` to use that release. From `backend/`, run:
 
 ```bash
 docker compose up --build
